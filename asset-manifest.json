@@ -1,0 +1,14 @@
+{
+  "files": {
+    "main.css": "/envios-frontend/static/css/main.d27f7c6c.css",
+    "main.js": "/envios-frontend/static/js/main.4495d36d.js",
+    "static/media/FONDO.jpg": "/envios-frontend/static/media/FONDO.94f7ccbdd1af61b3ca53.jpg",
+    "index.html": "/envios-frontend/index.html",
+    "main.d27f7c6c.css.map": "/envios-frontend/static/css/main.d27f7c6c.css.map",
+    "main.4495d36d.js.map": "/envios-frontend/static/js/main.4495d36d.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.d27f7c6c.css",
+    "static/js/main.4495d36d.js"
+  ]
+}
