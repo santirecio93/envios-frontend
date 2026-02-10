@@ -1,6 +1,10 @@
 import React, { useState } from "react";
 import "./formulario.css";
 
+const BACKEND_URL =
+  process.env.REACT_APP_BACKEND_URL ||
+  "https://backend2-production-2432.up.railway.app";
+
 function Formulario() {
   const [formData, setFormData] = useState({
     remito: "",
@@ -17,18 +21,16 @@ function Formulario() {
   });
 
   const [mensaje, setMensaje] = useState("");
+  const [enviando, setEnviando] = useState(false);
 
-  // Manejar cambios en los inputs
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Enviar formulario
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Validación mínima
     const { remito, direccion, barrioCiudad, codigoPostal } = formData;
     if (!remito || !direccion || !barrioCiudad || !codigoPostal) {
       setMensaje("Por favor completá todos los campos obligatorios");
@@ -36,9 +38,12 @@ function Formulario() {
     }
 
     try {
-      const res = await fetch("http://localhost:3001/api/envios", {
+      setEnviando(true);
+      const res = await fetch(`${BACKEND_URL}/api/envios`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify(formData),
       });
 
@@ -46,7 +51,6 @@ function Formulario() {
 
       if (data.ok) {
         setMensaje("✅ Envío guardado correctamente");
-        // Limpiar formulario
         setFormData({
           remito: "",
           interno: "",
@@ -65,7 +69,9 @@ function Formulario() {
       }
     } catch (error) {
       console.error(error);
-      setMensaje("❌ Error de conexión con el servidor");
+      setMensaje("❌ Error de conexión con el backend");
+    } finally {
+      setEnviando(false);
     }
   };
 
@@ -74,136 +80,21 @@ function Formulario() {
       <form className="formulario" onSubmit={handleSubmit}>
         <h2>Formulario de Envío</h2>
 
-        <div className="form-grid">
-          <div className="form-group">
-            <label>Remito *</label>
-            <input
-              type="text"
-              name="remito"
-              placeholder="Ingrese remito"
-              value={formData.remito}
-              onChange={handleChange}
-            />
-          </div>
+        <input name="remito" placeholder="Remito *" value={formData.remito} onChange={handleChange} />
+        <input name="interno" placeholder="Interno" value={formData.interno} onChange={handleChange} />
+        <input name="direccion" placeholder="Dirección *" value={formData.direccion} onChange={handleChange} />
+        <input name="barrioCiudad" placeholder="Barrio / Ciudad *" value={formData.barrioCiudad} onChange={handleChange} />
+        <input name="codigoPostal" placeholder="Código Postal *" value={formData.codigoPostal} onChange={handleChange} />
+        <input name="nombre" placeholder="Nombre" value={formData.nombre} onChange={handleChange} />
+        <input name="bultos" type="number" placeholder="Bultos" value={formData.bultos} onChange={handleChange} />
+        <input name="pallet" type="number" placeholder="Pallet" value={formData.pallet} onChange={handleChange} />
+        <input name="valor" type="number" placeholder="Valor" value={formData.valor} onChange={handleChange} />
+        <input name="m3" type="number" step="0.01" placeholder="M3" value={formData.m3} onChange={handleChange} />
+        <input name="kilos" type="number" step="0.01" placeholder="Kilos" value={formData.kilos} onChange={handleChange} />
 
-          <div className="form-group">
-            <label>N° Interno</label>
-            <input
-              type="text"
-              name="interno"
-              placeholder="Ingrese número interno"
-              value={formData.interno}
-              onChange={handleChange}
-            />
-          </div>
+        <button type="submit" disabled={enviando}>{enviando ? "Enviando..." : "Guardar"}</button>
 
-          <div className="form-group">
-            <label>Dirección *</label>
-            <input
-              type="text"
-              name="direccion"
-              placeholder="Ingrese dirección"
-              value={formData.direccion}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Barrio / Ciudad *</label>
-            <input
-              type="text"
-              name="barrioCiudad"
-              placeholder="Ingrese barrio o ciudad"
-              value={formData.barrioCiudad}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Código Postal *</label>
-            <input
-              type="text"
-              name="codigoPostal"
-              placeholder="Ingrese código postal"
-              value={formData.codigoPostal}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Nombre</label>
-            <input
-              type="text"
-              name="nombre"
-              placeholder="Ingrese nombre"
-              value={formData.nombre}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Bultos</label>
-            <input
-              type="number"
-              name="bultos"
-              placeholder="0"
-              value={formData.bultos}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Pallet</label>
-            <input
-              type="number"
-              name="pallet"
-              placeholder="0"
-              value={formData.pallet}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Valor $</label>
-            <input
-              type="number"
-              name="valor"
-              placeholder="0"
-              value={formData.valor}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>M³</label>
-            <input
-              type="number"
-              step="0.01"
-              name="m3"
-              placeholder="0.00"
-              value={formData.m3}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Kilos</label>
-            <input
-              type="number"
-              step="0.01"
-              name="kilos"
-              placeholder="0.00"
-              value={formData.kilos}
-              onChange={handleChange}
-            />
-          </div>
-        </div>
-
-        <button type="submit" className="btn-submit">
-          Guardar
-        </button>
-
-        {mensaje && <p style={{ marginTop: "10px" }}>{mensaje}</p>}
+        {mensaje && <p>{mensaje}</p>}
       </form>
     </div>
   );
